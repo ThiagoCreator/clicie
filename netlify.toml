@@ -25,5 +25,3 @@
 [functions]
   directory = "netlify/functions"
 
-[functions."resumo-diario"]
-  schedule = "0 11 * * *"

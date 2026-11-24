@@ -1,0 +1,6 @@
+{
+  "name": "clicie-bot",
+  "private": true,
+  "description": "Bot da Clície no Telegram (funções do Netlify)",
+  "dependencies": { "@netlify/blobs": "^8.1.0" }
+}
