@@ -6,13 +6,21 @@ Só funciona com o site publicado **por Git (GitHub)**, como está agora. Arrast
 
 ## O que ele faz
 
-**Consultas** (você manda o comando):
-`/resumo` síntese do dia · `/mercados` dólar, euro, bolsa, petróleo, ouro · `/manchetes termo` · `/terremotos` M5,5+ nas últimas 24 h · `/cve CVE-2024-3094` nota CVSS, chance de exploração (EPSS) e se está na lista CISA KEV · `/ransomware` últimas vítimas publicadas · `/clima cidade` · `/sol cidade`
+Tudo por **botões**: o botão **Menu** (fixo embaixo do campo de texto) abre as opções, e quem não conhece comandos não precisa de nenhum.
 
-**Alertas automáticos** (você liga e desliga em `/alertas`; verificação a cada 15 minutos, só avisa o que é novo):
-terremotos M6+ (USGS) · desastres graves, alertas laranja e vermelho da ONU (GDACS) · novas falhas exploradas (CISA KEV) · suas palavras (`/palavra Ormuz`, até 8; veja e remova em `/palavras`) · resumo e mercados todo dia às 8h de Brasília
+**Analisar** (basta mandar, sem tocar em nada antes):
+- **Arquivo** (JPEG, PNG, WebP, GIF, PDF, Word, Excel, PowerPoint, OpenDocument, até 20 MB): mostra o que ele revela (autor, programa, datas, GPS), o código SHA-256, e oferece **limpar e devolver** uma cópia sem metadados, **abrir o local no mapa** e **conferir o sol** (onde o Sol estava na data e no lugar que a foto diz). A foto precisa ir como **Arquivo**: como Foto, o Telegram apaga os dados antes.
+- **Texto** colado ou encaminhado: separa e-mails, telefones, links, domínios, perfis (@), CNPJs válidos, IPs e carteiras cripto, e entrega a lista em `.txt`.
 
-**Pessoas** (só o dono): quem mandar `/start` ao bot fica aguardando, e você recebe um aviso com botões Aprovar e Recusar. `/pessoas` lista e remove. Cada pessoa escolhe os próprios alertas.
+**Alertas** (botão Alertas, ou `/alertas`; verificação a cada 15 minutos, só avisa o que é novo):
+- suas palavras (até 8; matérias novas do Google Notícias)
+- resumo das 8h de Brasília
+
+**Pessoas** (só o dono): quem mandar `/start` ao bot fica aguardando, e você recebe um aviso com botões Aprovar e Recusar. O botão Pessoas (ou `/pessoas`) lista e remove. Cada pessoa escolhe os próprios alertas.
+
+**Abrir o site**: botão que leva à Clície (endereço em `SITE_URL`, opcional; padrão `https://clicie.netlify.app/`). Atenção: se o link abrir dentro do navegador interno do Telegram, os dados do seu navegador normal (casos, chaves) não aparecem lá. Use "abrir no navegador" no menu do link.
+
+Comandos que existem: `/menu`, `/alertas`, `/ajuda`, `/id`, `/palavra termo`, `/palavras`, `/pessoas` (dono).
 
 ## Configuração, passo a passo
 
@@ -41,8 +49,11 @@ Para conferir: abra `https://clicie.netlify.app/.netlify/functions/telegram` no 
 ## Onde editar
 
 - Assuntos do resumo diário: `netlify/functions/lib/assuntos.mjs`
-- Comandos e textos: `netlify/functions/telegram.mjs` e `netlify/functions/lib/bot.mjs`
-- Alertas automáticos: `netlify/functions/vigia.mjs`
+- Telas, botões e textos: `netlify/functions/telegram.mjs`
+- Leitura e limpeza de arquivos: `netlify/functions/lib/metaclean.mjs` (mesma lógica do limpador do site) e `lib/arquivos.mjs`
+- Extração de contatos: `netlify/functions/lib/contatos.mjs`
+- Base (Telegram, armazenamento, notícias): `netlify/functions/lib/bot.mjs`
+- Alertas automáticos (palavras): `netlify/functions/vigia.mjs`
 - Resumo das 8h: `netlify/functions/resumo-diario.mjs` (o horário está dentro do arquivo, em `schedule`, em UTC: 11h UTC = 8h de Brasília)
 
-Fontes: Google Notícias, USGS, GDACS, CISA, NVD, FIRST (EPSS), ransomware.live, Open-Meteo, AwesomeAPI, Yahoo Finance. Tudo é resumo automático: confira as fontes. Dados de ransomware.live vêm dos próprios grupos criminosos e não são confirmados.
+Fonte dos alertas: Google Notícias. Tudo é resumo automático: confira as fontes. O arquivo que você manda é baixado só para ser analisado; o bot guarda o nome, o tipo e o código do arquivo (não o conteúdo) por 24 horas, para o botão de limpar funcionar.

@@ -26,7 +26,7 @@ O girassol do cabeçalho acompanha a posição real do Sol no lugar escolhido (G
 - Tudo o que o usuário cria (casos, incidentes, configurações e chaves de API) fica no `localStorage` do próprio navegador.
 - As consultas vão direto do navegador para cada fonte pública. Quando uma fonte bloqueia o navegador, passam pelo redirecionamento `/px/*` (regras em `_redirects`), restrito a uma lista de hosts.
 - `sw.js` é o service worker (cache e uso offline). A cada versão nova, mude o número em `const V = "clicie-vNN"`.
-- Funções do Netlify (`netlify/functions/`): bot opcional do Telegram e resumo diário. Veja `BOT-SERVIDOR.md`.
+- Funções do Netlify (`netlify/functions/`): bot do Telegram sempre ligado (menu por botões, análise e limpeza de metadados de arquivos, extração de contatos, alertas por palavra a cada 15 min e resumo diário às 8h), com estado no Netlify Blobs. Veja `BOT-SERVIDOR.md`.
 - Cabeçalhos de segurança e CSP estrita em `netlify.toml`: sem script embutido, fontes hospedadas no próprio site.
 
 ## Rodar no computador
@@ -53,7 +53,7 @@ Depois, confira em `/sw.js` se a versão mudou (aba anônima, por causa do cache
 ## Chaves e segurança
 
 - Nenhuma chave fica no repositório. Cada pessoa usa as suas, coladas na própria página (Anthropic, Windy, TomTom, FIRMS, Telegram).
-- Segredos do bot (`BOT_TOKEN`, `WEBHOOK_SECRET`, `ALLOWED_CHATS`) ficam só nas variáveis de ambiente do Netlify.
+- Segredos do bot (`BOT_TOKEN`, `WEBHOOK_SECRET`, `OWNER_CHAT`, `ALLOWED_CHATS`; `SITE_URL` é opcional) ficam só nas variáveis de ambiente do Netlify.
 - Ferramentas de segurança e de rede: use apenas em redes, equipamentos e sistemas seus ou com autorização expressa.
 
 ## Licenças de terceiros
