@@ -15,7 +15,7 @@ export default async () => {
       for (const x of l){ const k = x.link.slice(-60); if (!old.has(k)){ old.add(k); novos.push({term, x, k}); } }
     }
     seen[key] = keep(seen[key], novos.map(n => n.k));
-    if (!first && novos.length){ sent["kw:" + id] = novos.length; await B.send(id, "<b>Clície · alerta por palavra</b>\n" + novos.slice(0, 8).map(n => `• <b>${h(n.term)}</b>: <a href="${h(n.x.link)}">${h(n.x.title)}</a>${n.x.src ? " <i>(" + h(n.x.src) + ")</i>" : ""}`).join("\n"), [[{text:"Menu", callback_data:"m"}]]); }
+    if (!first && novos.length){ sent["kw:" + id] = novos.length; await B.send(id, "🚨 <b>Clície · alerta por palavra</b>\n" + novos.slice(0, 8).map(n => `🔹 <b>${h(n.term)}</b>: <a href="${h(n.x.link)}">${h(n.x.title)}</a>${n.x.src ? " <i>(" + h(n.x.src) + ")</i>" : ""}`).join("\n"), [[{text:"🌻 Menu", callback_data:"m"}]]); }
   }
   await B.dbSet("seen", seen);
   console.log("vigia", JSON.stringify(sent));

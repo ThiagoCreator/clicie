@@ -51,7 +51,7 @@ if (host){
   const th = document.createElement("button"); th.type = "button"; th.className = "btn small theme-btn";
   const curTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
   const paintTheme = () => { const l = curTheme() === "light"; th.innerHTML = l ? '<span aria-hidden="true">🌙</span>' : '<span aria-hidden="true">☀️</span>'; th.title = l ? "Mudar para o tema escuro" : "Mudar para o tema claro (girassol)"; th.setAttribute("aria-label", th.title);
-    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = l ? "#FAF5E4" : "#0B0C10"; };
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = l ? "#E4E2DC" : "#0B0C10"; };
   th.onclick = () => { const n = curTheme() === "light" ? "dark" : "light"; document.documentElement.dataset.theme = n; M.store.set("theme", n); paintTheme(); window.dispatchEvent(new Event("themechange")); };
   paintTheme();
   const mb = document.createElement("button"); mb.type = "button"; mb.className = "btn small menu-btn"; mb.setAttribute("aria-label", "Menu"); mb.setAttribute("aria-expanded", "false"); mb.innerHTML = '<span aria-hidden="true">☰</span>';

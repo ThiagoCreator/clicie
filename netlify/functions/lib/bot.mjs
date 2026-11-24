@@ -75,11 +75,13 @@ export async function send(chat, text, kb){
 }
 export const edit = (chat, mid, text, kb) => tg("editMessageText", {chat_id:chat, message_id:mid, text, parse_mode:"HTML", disable_web_page_preview:true, ...(kb ? {reply_markup:{inline_keyboard:kb}} : {})}).catch(e => { if (!/not modified/i.test(e.message)) console.error("edit", e.message); });
 export const answer = (id, text) => tg("answerCallbackQuery", {callback_query_id:id, ...(text ? {text} : {})}).catch(() => {});
-export const COMMANDS = [["menu", "abrir o menu"], ["alertas", "o que você quer receber"], ["ajuda", "como usar"], ["id", "seu número no Telegram"]];
+export const COMMANDS = [["menu", "🌻 abrir o menu"], ["alertas", "🔔 o que você quer receber"], ["ajuda", "❓ como usar"], ["id", "🪪 seu número no Telegram"]];
 export const setCommands = async owner => {
   const list = COMMANDS.map(([command, description]) => ({command, description}));
   await tg("setMyCommands", {commands:list}).catch(() => {});
-  if (owner) await tg("setMyCommands", {commands:[...list, {command:"pessoas", description:"quem usa o bot (só dono)"}], scope:{type:"chat", chat_id:owner}}).catch(() => {});
+  await tg("setMyShortDescription", {short_description:"🌻 Apuração em fontes abertas: analisa arquivos, extrai contatos e avisa o que importa."}).catch(() => {});
+  await tg("setMyDescription", {description:"🌻 Clície\n\n📎 Veja o que um arquivo revela e limpe os dados\n📇 Extraia e-mails, telefones e links de um texto\n🔔 Receba alertas das palavras que você acompanha\n\nToque em Iniciar."}).catch(() => {});
+  if (owner) await tg("setMyCommands", {commands:[...list, {command:"pessoas", description:"👥 quem usa o bot (só dono)"}], scope:{type:"chat", chat_id:owner}}).catch(() => {});
 };
 
 /* ---------------- notícias e resumo ---------------- */
@@ -97,13 +99,13 @@ export async function news(q, hours = 24){
   }
   return out.sort((a, b) => b.t - a.t);
 }
-const li = x => `• <a href="${h(x.link)}">${h(x.title)}</a>${x.src ? " <i>(" + h(x.src) + ")</i>" : ""}`;
+const li = x => `▫️ <a href="${h(x.link)}">${h(x.title)}</a>${x.src ? " <i>(" + h(x.src) + ")</i>" : ""}`;
 export async function resumo(max = 6){
   const res = await Promise.all(ASSUNTOS.map(a => news(a.gq, 24).then(l => ({a, l})).catch(() => ({a, l:[]}))));
   const act = res.filter(r => r.l.length).sort((x, y) => y.l.length - x.l.length).slice(0, max);
-  if (!act.length) return "<b>Clície</b>\nSem matérias novas nas últimas 24 h, ou as fontes não responderam agora.";
-  return `<b>Clície · resumo de ${hora(Date.now())}</b>\n` + act.map(r => `\n<b>${h(r.a.nome)}</b> · ${r.l.length} matéria${r.l.length === 1 ? "" : "s"} em 24 h\n` + r.l.slice(0, 2).map(li).join("\n")).join("\n")
-    + `\n\n<i>Resumo automático a partir de manchetes. Confira as fontes.</i>`;
+  if (!act.length) return "🌻 <b>Clície</b>\nSem matérias novas nas últimas 24 h, ou as fontes não responderam agora.";
+  return `📰 <b>Clície · resumo de ${hora(Date.now())}</b>\n` + act.map(r => `\n<b>${h(r.a.nome)}</b> · ${r.l.length} matéria${r.l.length === 1 ? "" : "s"} em 24 h\n` + r.l.slice(0, 2).map(li).join("\n")).join("\n")
+    + `\n\n<i>ℹ️ Resumo automático a partir de manchetes. Confira as fontes.</i>`;
 }
 export async function manchetes(termo){
   const l = (await news(termo, 48)).slice(0, 8);
@@ -146,14 +148,23 @@ export function sunPos(t, lat, lon){
 export const dir8 = az => ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"][Math.round(az / 45) % 8];
 
 /* ---------------- ajuda ---------------- */
-export const HELP = `<b>Como usar a Clície</b>
+export const HELP = `🌻 <b>Como usar a Clície</b>
 
-Toque em <b>Menu</b> (botão embaixo, ao lado do teclado) para ver as opções.
+📎 <b>Analisar arquivo</b>: mande uma foto ou documento como <b>arquivo</b> (clipe, depois Arquivo). Eu mostro o que ele revela e posso devolver uma cópia limpa.
 
-<b>Analisar</b>: mande uma foto ou um documento como <b>arquivo</b> (clipe, depois Arquivo) e eu mostro o que ele revela e posso limpar. Ou cole um texto e eu separo e-mails, telefones, links, perfis e CNPJs.
-<b>Alertas</b>: escolha as palavras que você quer acompanhar e eu aviso quando sair notícia nova.
+📇 <b>Extrair contatos</b>: cole um texto e eu separo e-mails, telefones, links, perfis e CNPJs.
 
-/menu · /alertas · /ajuda · /id (seu número)`;
+🔔 <b>Alertas</b>: escolha palavras para acompanhar e eu aviso quando sair notícia nova. Às 8h você pode receber um resumo.
+
+🌐 <b>Site</b>: mapa, incidentes e ferramentas completas.
+
+/menu · /alertas · /ajuda · /id`;
+
+/* remove o teclado fixo de versões antigas (manda e apaga uma mensagem vazia) */
+export const clearKb = async chat => {
+  try{ const r = await tg("sendMessage", {chat_id:chat, text:"🌻", reply_markup:{remove_keyboard:true}}); const id = r?.result?.message_id ?? r?.message_id; if (id) await tg("deleteMessage", {chat_id:chat, message_id:id}).catch(() => {}); }
+  catch(e){ console.error("clearKb", e.message); }
+};
 
 /* mensagem com teclado fixo (ex.: botão "Menu" embaixo do campo de texto) */
 export const sendRM = (chat, text, reply_markup) => tg("sendMessage", {chat_id:chat, text, parse_mode:"HTML", disable_web_page_preview:true, reply_markup}).catch(e => console.error("sendRM", chat, e.message));

@@ -33,7 +33,7 @@ G.loadPlaces = function(){ if (!G._pp) G._pp = fetch("data/places.json").then(r 
 
 const PAL = {
   dark:{sea:"#0F1118", land:"#1C1F2A", line:"#303546", halo:"rgba(94,220,203,.22)", cn:"rgba(255,255,255,.62)", ct:"rgba(240,238,230,.92)", lh:"rgba(8,10,14,.78)", dot:"rgba(255,255,255,.85)", grat:"rgba(160,190,220,.07)", rim:"rgba(127,184,240,.45)", acc:"#5EDCCB"},
-  light:{sea:"#E9DFB6", land:"#FFFBEA", line:"#CBBB88", halo:"rgba(240,180,0,.30)", cn:"rgba(70,55,15,.7)", ct:"#2B2412", lh:"rgba(255,251,236,.9)", dot:"#2B2412", grat:"rgba(120,100,40,.14)", rim:"rgba(200,150,0,.6)", acc:"#8A5700"}
+  light:{sea:"#CBD3D7", land:"#F0EEE9", line:"#B4B0A4", halo:"rgba(12,116,104,.20)", cn:"rgba(28,27,23,.72)", ct:"#1C1B17", lh:"rgba(239,237,232,.92)", dot:"#1C1B17", grat:"rgba(60,70,80,.12)", rim:"rgba(12,116,104,.5)", acc:"#0C7468"}
 };
 const IMGL = PAL.dark;
 G.pal = () => PAL[document.documentElement.dataset.theme === "light" ? "light" : "dark"];

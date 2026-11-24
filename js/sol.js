@@ -42,6 +42,7 @@
     flower.style.filter = day ? `drop-shadow(0 0 ${3 + 7 * lift}px rgba(242,190,60,${0.25 + 0.5 * lift}))` : "grayscale(.35) brightness(.8)";
     const n = next(Date.now(), loc.lat, loc.lon);
     cur = {p, day, n, tilt};
+    window.__sol = {...cur, loc}; window.dispatchEvent(new CustomEvent("clicie:sol", {detail:window.__sol}));
     flower.title = `Sol em ${loc.name}: ${dir(p.az)} (${Math.round(p.az)}°), ${p.alt >= 0 ? "a " + Math.round(p.alt) + "° do horizonte" : "abaixo do horizonte"}. Clique para mudar o lugar.`;
     /* o ícone da aba acompanha */
     const ic = document.querySelector('link[rel="icon"]');

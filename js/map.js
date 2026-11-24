@@ -36,7 +36,7 @@ const canvas = L.canvas({padding:0.3, tolerance:6}); /* área de toque maior nos
 L.CircleMarker.mergeOptions({bubblingMouseEvents:false});
 let choroLayer = null, numToA2 = {}, CDB = null, landLayer = null;
 const isLight = () => document.documentElement.dataset.theme === "light";
-const vecStyle = () => isLight() ? {color:"#CBBB88", weight:.8, fillColor:"#FFFBEA", fillOpacity:1} : {color:"#303546", weight:.8, fillColor:"#171A23", fillOpacity:1};
+const vecStyle = () => isLight() ? {color:"#B4B0A4", weight:.8, fillColor:"#F0EEE9", fillOpacity:1} : {color:"#303546", weight:.8, fillColor:"#171A23", fillOpacity:1};
 const REGIONS = {
   mundo:[[22,10],2.4], americas:[[-5,-75],3], brasil:[[-14,-52],4], goiania:[[-16.68,-49.26],12],
   oriente:[[29,44],5], europa:[[49,22],4], africa:[[5,20],3.3], asia:[[25,115],3.4]
