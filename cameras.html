@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Câmeras</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cam{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cam .media{position:relative;aspect-ratio:16/9;max-width:100%;background:#05090C;display:flex;align-items:center;justify-content:center}
+.cam .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam .media img{width:100%;height:100%;object-fit:cover}
+.cam .media .ph{color:var(--muted);font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;text-align:center;padding:12px}
+.cam .media .badge{position:absolute;top:8px;left:8px;font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(10,16,22,.85);border:1px solid var(--line2);padding:3px 6px;border-radius:3px}
+.cam .media .badge.on{color:var(--l-cam);border-color:var(--l-cam)}
+.cam .info{padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.cam .info b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.cam .info span{font:400 11.5px var(--f-mono);color:var(--muted)}
+.cam .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.sec{margin-top:30px}
+.sec h2{font:700 20px/1.1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 4px}
+.sec .note{margin:0 0 14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html" aria-current="page">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page">
+  <h1>Câmeras ao vivo</h1>
+  <p class="lede">Câmeras públicas que tocam aqui dentro da Clície. Só entram câmeras com player oficial liberado para outros sites; todas aparecem também no mapa do Monitor.</p>
+
+  <section class="sec">
+    <h2>Goiânia</h2>
+    <p class="note">Hoje só o Morro do Mendanha libera o player. As câmeras da Mais Goiás Play, CXTV e Clima Ao Vivo não permitem reprodução fora dos sites delas, e as demais do Windy em Goiânia estão com player restrito pelo dono.</p>
+    <div class="wall" id="w-fixed"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Buscar webcams no mundo</h2>
+    <p class="note">Usa a chave grátis do Windy. Útil para checar clima, trânsito ou a situação de uma cidade em tempo real, inclusive no Oriente Médio.</p>
+    <div class="tools">
+      <div class="card">
+        <form class="row" id="f-search">
+          <div class="field grow"><label class="label" for="place">Lugar</label>
+            <select id="place">
+              <option value="-16.686,-49.264,40">Goiânia</option>
+              <option value="-15.794,-47.882,40">Brasília</option>
+              <option value="-23.55,-46.633,40">São Paulo</option>
+              <option value="-22.906,-43.172,40">Rio de Janeiro</option>
+              <option value="32.08,34.78,60">Tel Aviv</option>
+              <option value="31.78,35.22,40">Jerusalém</option>
+              <option value="33.89,35.50,60">Beirute</option>
+              <option value="31.95,35.93,60">Amã</option>
+              <option value="25.2,55.27,80">Dubai</option>
+              <option value="25.29,51.53,60">Doha</option>
+              <option value="30.04,31.24,60">Cairo</option>
+              <option value="41.01,28.97,60">Istambul</option>
+              <option value="50.45,30.52,60">Kiev</option>
+            </select></div>
+          <button class="btn primary" type="submit">Buscar</button>
+        </form>
+        <p class="note" id="s-msg" style="margin-top:10px"></p>
+      </div>
+      <div class="card">
+        <div class="field"><label class="label" for="wkey">Chave do Windy</label><input id="wkey" type="password" placeholder="cole sua chave aqui" autocomplete="off"></div>
+        <p class="note" style="margin-top:8px">Crie grátis em <a href="https://api.windy.com/keys" target="_blank" rel="noopener">api.windy.com/keys</a> (plano Free, produto Webcams). Fica guardada só neste navegador.</p>
+      </div>
+    </div>
+    <div class="wall" id="w-search" style="margin-top:14px"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Minhas câmeras</h2>
+    <p class="note">Cole o link de uma câmera do Windy (windy.com/webcams/…). Ela vira player aqui dentro e, com latitude e longitude, aparece no mapa.</p>
+    <form class="card row" id="f-add">
+      <div class="field grow"><label class="label" for="a-name">Nome</label><input id="a-name" type="text" placeholder="Praça Cívica" required></div>
+      <div class="field grow"><label class="label" for="a-url">Link da câmera</label><input id="a-url" type="url" placeholder="https://www.windy.com/webcams/1632771444" required></div>
+      <div class="field" style="flex:0 1 200px"><label class="label" for="a-ll">Lat, lon (opcional)</label><input id="a-ll" type="text" placeholder="-16.68, -49.25"></div>
+      <button class="btn primary" type="submit">Adicionar</button>
+    </form>
+    <p class="note" id="a-msg"></p>
+    <div class="wall" id="w-mine" style="margin-top:14px"></div>
+  </section>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/cameras.js"></script>
+<script src="js/page-cameras.js"></script>
+</body>
+</html>

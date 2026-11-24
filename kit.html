@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Kit offline</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+.sec{margin-top:26px}.sec h2{font:700 20px/1.1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 4px}.sec .note{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.kc h3{margin:0 0 8px;font:700 14px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+details.g{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+details.g summary{cursor:pointer;font:600 15px var(--f-body)}details.g ul,details.g ol{margin:8px 0 4px 18px;padding:0}details.g li{margin:3px 0}
+.no{color:#e9695f;font-weight:600}.big{font:700 34px var(--f-display);letter-spacing:.04em}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.stat{display:inline-flex;gap:6px;align-items:center;font:500 12px var(--f-mono);padding:3px 8px;border:1px solid var(--line);border-radius:12px}
+.stat i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}.stat.ok i{background:#4cc38a}.stat.bad i{background:#e9695f}
+#flash{position:fixed;inset:0;background:#fff;z-index:9999;display:none;align-items:center;justify-content:center;color:#000;font:700 20px sans-serif;text-align:center;padding:20px}
+.cmp{width:200px;height:200px;border-radius:50%;border:3px solid var(--line);position:relative;margin:8px auto;background:var(--bg)}
+.cmp .n{position:absolute;left:50%;top:4px;transform:translateX(-50%);font:700 14px sans-serif;color:#e9695f}
+.cmp .ar{position:absolute;left:50%;top:50%;width:6px;height:84px;margin-left:-3px;margin-top:-84px;background:#e9695f;border-radius:3px;transform-origin:50% 100%}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.chk input:checked+span{text-decoration:line-through;opacity:.55}
+textarea.k,input.k,select.k{width:100%}
+.mx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mx-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media (max-width:800px){.mx-cols{grid-template-columns:1fr}}
+.mx-log{height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);font-size:14px}
+.mx-m{margin:0 0 8px;max-width:92%}.mx-m small{display:block;color:var(--muted);font:500 11px var(--f-mono)}.mx-m.mine{margin-left:auto;text-align:right}
+.mx-form{display:flex;gap:8px;margin-top:8px}.mx-form input{flex:1}
+.mx-warn{color:#e9b25f}
+.sr-out{height:280px;overflow:auto;margin:0;padding:10px;background:#05080B;color:#C9F2D0;border:1px solid var(--line);border-radius:6px;font:12.5px/1.45 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+.lc-grid .k{padding:7px 9px;font-size:14px;min-height:36px}.lc-grid .k:disabled{opacity:.55}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.lc-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.kit-idx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.kit-idx a{padding:6px 10px;border:1px solid var(--line2);border-radius:14px;font-size:13px;text-decoration:none;color:var(--ink);background:var(--panel)}
+@media (max-width:860px){.kit-idx{top:56px;flex-wrap:nowrap;overflow-x:auto}.kit-idx a{flex:none}}
+.linkbtn{background:none;border:0;padding:0;color:var(--link,#7FB8F0);text-decoration:underline;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html" aria-current="page">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page">
+  <h1>Kit de sobrevivência</h1>
+  <p class="lede">Ferramentas e guias que funcionam <b>sem internet</b>. Abra esta página uma vez com conexão (ela fica guardada no aparelho) e, depois, use em qualquer lugar. <span class="stat" id="st-net"><i></i><span>verificando…</span></span> <span class="stat" id="st-sw"><i></i><span>verificando…</span></span></p>
+  <p class="note">Isto é apoio de consulta, não substitui curso de primeiros socorros nem o socorro profissional. Em emergência real, ligue primeiro para o número local.</p>
+
+  <nav class="kit-idx" id="kit-idx" aria-label="Seções do kit"></nav>
+  <section class="sec"><h2>Emergência</h2>
+    <div class="grid">
+      <div class="kc"><h3>Números por país</h3><div class="field"><select id="em-c" class="k" aria-label="País"></select></div><div id="em-o"></div></div>
+      <div class="kc"><h3>Sinais universais de socorro</h3><ul style="margin:0 0 0 18px;padding:0">
+        <li><b>Três sinais iguais</b> (3 apitos, 3 luzes, 3 fogueiras em triângulo, 3 tiros): pedido de socorro. Repita a cada minuto.</li>
+        <li><b>Espelho ou superfície brilhante:</b> mire em aviões ou pessoas distantes; um espelho aparece a mais de 15 km.</li>
+        <li><b>Letras no chão:</b> “SOS” ou “X” com mais de 3 m, em cor que contraste (pedras, galhos, roupas).</li>
+        <li><b>Fumaça:</b> verde ou molhada de dia, fogo grande à noite.</li>
+        <li><b>Ficar parado costuma ajudar:</b> avise onde vai e fique perto do último ponto conhecido, a menos que o local seja perigoso.</li></ul></div>
+      <div class="kc"><h3>Regra dos 3 (aproximada)</h3><p>3 minutos sem ar · 3 horas em frio ou calor extremo sem abrigo · 3 dias sem água · 3 semanas sem comida. Priorize nesta ordem: <b>segurança, abrigo, água, comida</b>.</p></div>
+    </div></section>
+
+  <section class="sec"><h2>Primeiros socorros</h2><p class="note">Resumo para consulta rápida. Chame ajuda antes ou assim que possível.</p>
+    <details class="g"><summary>Sangramento forte</summary><ol><li>Pressione direto com pano limpo, com firmeza, sem parar.</li><li>Se o pano encharcar, <b>não tire</b>: ponha outro por cima.</li><li>Eleve o membro se puder e mantenha a pessoa deitada.</li><li>Em braço ou perna, se a pressão não estancar: torniquete 5 a 8 cm acima da ferida, apertado até o sangue parar, e anote a hora. Não afrouxe.</li></ol></details>
+    <details class="g"><summary>Pessoa inconsciente que não respira normalmente (parada cardíaca)</summary><ol><li>Chame ajuda (192 no Brasil) e peça um desfibrilador (DEA), se houver.</li><li>Pessoa de barriga para cima em chão firme. Mãos no centro do peito.</li><li>Comprima forte e rápido: <b>100 a 120 por minuto</b>, afundando cerca de 5 cm no adulto, sem parar até a ajuda chegar.</li><li>Se treinado: 30 compressões, 2 ventilações. Se não: só compressões.</li></ol></details>
+    <details class="g"><summary>Engasgo (adulto)</summary><ul><li>Se tosse forte: incentive a tossir, não bata nas costas.</li><li>Se não consegue falar, tossir ou respirar: <b>5 tapas fortes nas costas</b>, entre as omoplatas, e depois <b>5 compressões no abdome</b> (manobra de Heimlich). Alterne até sair.</li><li>Se desmaiar: comece as compressões da parada cardíaca e chame ajuda.</li></ul></details>
+    <details class="g"><summary>Queimadura</summary><ul><li>Água corrente fria por <b>10 a 20 minutos</b>. Tire anéis e relógios antes de inchar.</li><li class="no">Não use gelo, manteiga, pasta de dente nem estoure bolhas.</li><li>Cubra sem apertar com pano limpo ou filme plástico.</li><li>Procure atendimento se for no rosto, mãos, genitais, grande, profunda ou elétrica/química.</li></ul></details>
+    <details class="g"><summary>Fratura ou suspeita de fratura</summary><ul><li>Não tente endireitar. Imobilize na posição em que está, incluindo a articulação acima e abaixo.</li><li>Gelo envolto em pano reduz dor e inchaço.</li><li>Suspeita de coluna ou pescoço: não mova a pessoa, a menos que haja perigo imediato.</li><li>Se o osso estiver exposto, cubra com pano limpo e não empurre de volta.</li></ul></details>
+    <details class="g"><summary>Calor excessivo e desidratação</summary><ul><li>Leve para a sombra, afrouxe a roupa, molhe a pele e abane.</li><li>Se consciente, goles pequenos de água fresca, com sal se houver.</li><li><b>Confusão, desmaio, pele seca e quente:</b> emergência. Resfrie o corpo todo e chame ajuda.</li></ul></details>
+    <details class="g"><summary>Frio e hipotermia</summary><ul><li>Tire roupa molhada, isole do chão, cubra inclusive a cabeça.</li><li>Aqueça tronco e pescoço; bebida morna e doce se estiver consciente.</li><li class="no">Não esfregue os membros nem use calor direto forte.</li></ul></details>
+    <details class="g"><summary>Picada de cobra ou aranha</summary><ul><li>Mantenha a pessoa calma e quieta, membro na altura do corpo, tire anéis e pulseiras.</li><li>Procure atendimento o quanto antes; se der, anote ou fotografe o animal sem se arriscar.</li><li class="no">Não corte, não chupe, não faça torniquete, não use gelo nem remédio caseiro.</li></ul></details>
+    <details class="g"><summary>Reação alérgica grave (anafilaxia)</summary><ul><li>Chame ajuda. Se a pessoa tiver caneta de adrenalina, aplique na coxa.</li><li>Deite com as pernas elevadas (sentada se tiver dificuldade para respirar).</li></ul></details>
+  </section>
+
+  <section class="sec"><h2>Água, abrigo e fogo</h2>
+    <details class="g"><summary>Tornar a água segura</summary><ol><li>Se estiver turva, coe em pano limpo e deixe assentar.</li><li><b>Ferver:</b> fervura forte por 1 minuto (3 minutos acima de 2.000 m).</li><li><b>Cloro:</b> 2 gotas de água sanitária por litro (só com hipoclorito de sódio a 2 a 2,5%, sem perfume nem alvejante), esperar 30 minutos.</li><li>Guarde em recipiente limpo e tampado. Na dúvida, prefira água de fonte corrente a água parada.</li></ol></details>
+    <details class="g"><summary>Abrigo</summary><ul><li>Fuja de vento, de fundo de vale (alaga) e de árvores soltas. Isole-se do chão (folhas, galhos, mochila).</li><li>Cubra o alto: lona ou galhos inclinados escorrem a chuva.</li><li>Menos espaço é mais calor: abrigo pequeno aquece melhor.</li></ul></details>
+    <details class="g"><summary>Fogo</summary><ul><li>Prepare em ordem: isca seca (casca, folha, fibra), gravetos finos, depois lenha grossa. Reserve o triplo do que acha necessário.</li><li>Faça longe de mato seco, em solo limpo, e nunca deixe sozinho. Apague com água até não sair calor.</li><li>Fogueira em local proibido pode ser crime e provocar incêndio: use só quando a necessidade for real.</li></ul></details>
+  </section>
+
+  <section class="sec"><h2>Navegação</h2>
+    <div class="grid">
+      <div class="kc"><h3>Bússola do celular</h3><div class="cmp"><span class="n">N</span><div class="ar" id="cp-ar"></div></div><div style="text-align:center" class="big" id="cp-t">—</div><div style="text-align:center"><button class="btn small" id="cp-go">Ativar bússola</button></div><p class="note" id="cp-m" style="margin-top:8px">Afaste de metal e ímãs; gire o celular em “8” para calibrar. Em alguns aparelhos o sensor não existe. Confira com o sol e uma bússola de verdade.</p></div>
+      <div class="kc"><h3>Converter coordenadas</h3><div class="field"><label class="label" for="co-in">Cole ou digite (decimal ou graus-minutos-segundos)</label><input id="co-in" class="k" placeholder="-16.686, -49.264  ou  16°41'10&quot;S 49°15'50&quot;W"></div><button class="btn small" id="co-gps">Usar meu GPS</button><div id="co-out" style="margin-top:10px;font:500 13px var(--f-mono);line-height:1.6;overflow-wrap:anywhere"></div></div>
+      <div class="kc"><h3>Distância e rumo entre dois pontos</h3><div class="field"><label class="label" for="di-a">Ponto A</label><input id="di-a" class="k" placeholder="-16.686, -49.264"></div><div class="field"><label class="label" for="di-b">Ponto B</label><input id="di-b" class="k" placeholder="-15.794, -47.882"></div><div id="di-o" style="font:500 13px var(--f-mono);line-height:1.6"></div></div>
+      <div class="kc"><h3>Sol e lua (onde você está)</h3><div class="row" style="gap:6px"><input id="su-ll" class="k" placeholder="lat, lon" style="flex:1"><button class="btn small" id="su-gps">Usar GPS</button></div><div id="su-o" style="margin-top:10px;font:500 13px var(--f-mono);line-height:1.7"></div><p class="note">Cálculo local, sem internet. Sem GPS, digite as coordenadas (padrão: Goiânia).</p></div>
+      <div class="kc"><h3>Orientar-se sem bússola</h3><ul style="margin:0 0 0 18px;padding:0"><li><b>Sol:</b> nasce a leste, põe a oeste. Ao meio-dia solar ele está ao norte no hemisfério sul (ao sul no norte), exceto nos trópicos.</li><li><b>Relógio analógico (hemisfério sul):</b> aponte o 12 para o sol; a metade do ângulo entre o 12 e o ponteiro das horas indica o norte.</li><li><b>Cruzeiro do Sul (hemisfério sul):</b> prolongue o eixo maior 4,5 vezes: o ponto fica sobre o polo sul.</li><li><b>Sombra:</b> espete uma vara, marque a ponta da sombra, espere 15 min e marque de novo: a linha vai de oeste para leste.</li></ul></div>
+    </div></section>
+
+  <section class="sec"><h2>Sinalização</h2>
+    <div class="grid">
+      <div class="kc"><h3>Sinal luminoso, sonoro e de vibração</h3><div class="field"><label class="label" for="mo-t">Texto (vazio = SOS)</label><input id="mo-t" class="k" placeholder="SOS"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" id="mo-go">Emitir</button><button class="btn small" id="mo-torch">Lanterna da câmera</button></div><p class="note" id="mo-m" style="margin-top:8px">Pisca a tela em branco (aumente o brilho), emite bipes e vibra. Toque na tela para parar. A lanterna da câmera funciona só em alguns aparelhos.</p></div>
+      <div class="kc"><h3>Texto em Morse</h3><div class="field"><input id="mt-in" class="k" placeholder="Digite um texto"></div><div id="mt-o" style="font:600 18px var(--f-mono);letter-spacing:.08em;overflow-wrap:anywhere;min-height:2em"></div></div>
+      <div class="kc"><h3>Alfabeto fonético</h3><div id="ph" style="font:500 12.5px var(--f-mono);columns:2;line-height:1.6"></div></div>
+    </div></section>
+
+  <section class="sec"><h2>Mochila de emergência</h2><p class="note">Marque o que já está pronto. Fica salvo neste aparelho.</p>
+    <div class="grid"><div class="kc chk" id="ck"></div><div class="kc"><h3>Ficha da pessoa</h3><p class="note">Preencha agora, antes de precisar.</p><textarea id="fi" class="k" rows="9" placeholder="Nome, tipo sanguíneo, alergias, remédios em uso, contatos de emergência, pontos de encontro…"></textarea><div class="row" style="gap:6px;margin-top:8px"><button class="btn small" id="fi-dl">Baixar como texto</button><span class="note" id="fi-m"></span></div></div></div>
+  </section>
+
+  <section class="sec" id="radio"><h2>Rádio LoRa e ESP32</h2><p class="note">Conecte um nó Meshtastic (Heltec V3, T-Beam etc.) pelo cabo USB ou por Bluetooth. Funciona sem internet depois que a página foi aberta uma vez. Precisa de Chrome ou Edge no computador; no Android, só Bluetooth.</p>
+    <div class="grid">
+      <div class="kc" style="grid-column:1/-1"><h3>Rede Meshtastic</h3>
+        <div class="mx-bar"><button class="btn primary" type="button" id="mx-usb">Conectar por USB</button><button class="btn" type="button" id="mx-bt">Conectar por Bluetooth</button><button class="btn" type="button" id="mx-dis" hidden>Desconectar</button><span id="mx-st"></span></div>
+        <p class="note mx-warn" id="mx-msg" hidden></p>
+        <div class="mx-cols"><div id="mx-nodes"></div>
+          <div><div class="mx-log" id="mx-log" aria-live="polite"></div>
+            <form id="mx-form" class="mx-form"><input class="k" id="mx-in" type="text" maxlength="200" placeholder="Mensagem para o canal principal" aria-label="Mensagem"><button class="btn primary" id="mx-send" type="submit">Enviar</button></form>
+            <p class="note" style="margin:6px 0 0">Mensagens vão para todos os nós do canal principal. <button type="button" class="linkbtn" id="mx-clear">Apagar rede salva</button></p></div></div>
+      </div>
+      <div class="kc" style="grid-column:1/-1"><h3>Monitor serial</h3><p class="note">Texto puro de qualquer placa (ESP32, Arduino). Desconecte o Meshtastic antes: a porta atende um de cada vez.</p>
+        <div class="mx-bar"><select class="k" id="sr-baud" aria-label="Velocidade" style="width:auto"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
+          <button class="btn primary" type="button" id="sr-open">Abrir porta</button><button class="btn" type="button" id="sr-close" hidden>Fechar porta</button><button class="btn" type="button" id="sr-reset" title="Pulso no pino EN, como o botão RST">Reiniciar placa</button>
+          <label class="note"><input type="checkbox" id="sr-ts" checked> horário</label><button class="btn" type="button" id="sr-clr">Limpar</button><button class="btn" type="button" id="sr-save">Salvar log</button></div>
+        <p class="note mx-warn" id="sr-msg" hidden></p>
+        <pre class="sr-out" id="sr-out" aria-live="off"></pre>
+        <form id="sr-form" class="mx-form"><input class="k" id="sr-in" type="text" placeholder="Comando" aria-label="Comando serial" autocomplete="off" spellcheck="false"><select class="k" id="sr-end" aria-label="Fim de linha" style="width:auto"><option value="crlf">CR+LF</option><option value="lf">LF</option><option value="none">nada</option></select><button class="btn primary" id="sr-send" type="submit">Enviar</button></form>
+      </div>
+      <div class="kc" id="lc"><h3>Calculadora LoRa</h3>
+        <div class="lc-grid">
+          <label>Preset<select class="k" id="lc-pre"><option value="LONG_FAST" selected>LONG_FAST (padrão)</option><option>LONG_MODERATE</option><option>LONG_SLOW</option><option>MEDIUM_FAST</option><option>MEDIUM_SLOW</option><option>SHORT_FAST</option><option>SHORT_SLOW</option><option>SHORT_TURBO</option><option value="custom">Personalizado</option></select></label>
+          <label>SF<input class="k" id="lc-sf" type="number" min="7" max="12" value="11"></label>
+          <label>Banda (kHz)<select class="k" id="lc-bw"><option>125</option><option selected>250</option><option>500</option></select></label>
+          <label>Codificação 4/<input class="k" id="lc-cr" type="number" min="5" max="8" value="5"></label>
+          <label>Mensagem (bytes)<input class="k" id="lc-pl" type="number" min="1" max="255" value="60"></label>
+          <label>Frequência (MHz)<input class="k" id="lc-f" type="number" value="915"></label>
+          <label>Potência (dBm)<input class="k" id="lc-pt" type="number" value="22"></label>
+          <label>Ganho de cada antena (dBi)<input class="k" id="lc-g" type="number" step="0.5" value="2"></label>
+          <label>Perdas de cabo etc. (dB)<input class="k" id="lc-l" type="number" step="0.5" value="1"></label>
+          <label>Altura antena A (m)<input class="k" id="lc-h1" type="number" value="2"></label>
+          <label>Altura antena B (m)<input class="k" id="lc-h2" type="number" value="2"></label>
+        </div>
+        <div id="lc-out"></div>
+      </div>
+      <div class="kc"><h3>Gravar firmware e documentação</h3><ul style="margin:0 0 0 18px;padding:0">
+        <li><a href="https://flasher.meshtastic.org/" target="_blank" rel="noopener">Gravador web do Meshtastic</a>: instala ou atualiza o firmware pelo navegador.</li>
+        <li><a href="https://client.meshtastic.org/" target="_blank" rel="noopener">Cliente web oficial</a>: configuração completa do nó (região, canais, GPS).</li>
+        <li><a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool-js</a>: grava qualquer arquivo .bin no ESP32 pelo navegador.</li>
+        <li><a href="https://meshtastic.org/docs/getting-started/" target="_blank" rel="noopener">Primeiros passos do Meshtastic</a> e <a href="https://meshtastic.org/docs/hardware/devices/" target="_blank" rel="noopener">placas compatíveis</a>.</li>
+        <li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/" target="_blank" rel="noopener">ESP32 no Arduino</a>: documentação da Espressif.</li></ul>
+        <p class="note">Antes de transmitir, configure a região do rádio para a do seu país. Esses links precisam de internet.</p></div>
+    </div></section>
+
+  <section class="sec"><h2>Apps para complementar</h2><p class="note">O site não substitui o que precisa de GPS, rádio ou armazenamento grande.</p>
+    <div class="grid">
+      <div class="kc"><h3>Mapas offline</h3>OsmAnd ou Organic Maps: baixe a sua região antes de sair e use o GPS sem sinal.</div>
+      <div class="kc"><h3>Wikipédia e guias</h3>Kiwix: baixe a Wikipédia e manuais de sobrevivência para ler sem internet.</div>
+      <div class="kc"><h3>Mensagens sem rede</h3>bitchat e similares usam Bluetooth em rede mesh entre aparelhos próximos. Alcance curto, depende de outras pessoas por perto.</div>
+    </div></section>
+</main>
+<div id="flash"><span>Toque para parar</span></div>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/page-kit.js"></script>
+<script src="js/page-kit-2.js"></script>
+</body>
+</html>

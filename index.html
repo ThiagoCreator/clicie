@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Monitor</title>
+<meta name="description" content="Síntese do mundo em fontes abertas: conflitos, diplomacia, Palestina, Brasil. Mapa, notícias, mercados, TV e câmeras ao vivo.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/monitor.css">
+<link rel="stylesheet" href="css/globe.css">
+<link rel="stylesheet" href="css/skin.css">
+</head>
+<body class="monitor-page">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span><small>Monitor de fontes abertas</small></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html" aria-current="page">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <div class="tb-tools">
+    <select id="region" aria-label="Região do mapa">
+      <option value="mundo">Global</option>
+      <option value="americas">Américas</option>
+      <option value="brasil">Brasil</option>
+      <option value="goiania">Goiânia</option>
+      <option value="oriente">Oriente Médio</option>
+      <option value="europa">Europa e Ucrânia</option>
+      <option value="africa">África</option>
+      <option value="asia">Ásia-Pacífico</option>
+    </select>
+    <form class="tb-search" id="search" role="search">
+      <input id="q" type="search" placeholder="Buscar país, cidade ou tema" aria-label="Buscar no monitor" autocomplete="off">
+      <kbd>Ctrl K</kbd>
+    </form>
+    <button class="btn small alert-btn" type="button" id="alerts-btn" title="Alertas por palavra e Telegram"><span aria-hidden="true">🔔</span> Alertas</button>
+    <button class="btn small" type="button" id="copylink">Copiar link</button>
+  </div>
+  <span class="clock" id="clock"></span>
+</header>
+
+<div class="mktbar" id="mktbar" aria-label="Mercados"></div>
+
+<main class="dash">
+  <button type="button" id="dr-toggle" aria-label="Mostrar ou esconder painéis" title="Painéis">◧</button>
+  <section class="mapcol" aria-label="Mapa">
+    <div class="maphead">
+      <span class="label">Mapa interativo</span>
+      <span class="mono" id="utcnow"></span>
+      <span class="livestat" id="livestat" hidden></span>
+      <div class="seg" id="mapmode" role="group" aria-label="Tipo de mapa"><button type="button" data-m="flat" aria-pressed="true">Plano</button><button type="button" data-m="globe" aria-pressed="false">Globo 3D</button></div>
+      <div class="pulse-strip" id="pulse" aria-label="Indicadores das camadas"></div>
+      <div class="ranges" role="group" aria-label="Período">
+        <button type="button" data-r="live" class="live-btn"><i></i>Ao vivo</button><button type="button" data-r="1h">1h</button><button type="button" data-r="6h">6h</button><button type="button" data-r="24h">24h</button><button type="button" data-r="48h">48h</button><button type="button" data-r="7d">7d</button>
+      </div>
+    </div>
+    <div class="mapbox">
+      <div id="map"></div>
+      <canvas id="globe" class="gcv" hidden role="img" aria-label="Globo 3D com os eventos do período"></canvas>
+
+      <aside class="area" id="area" hidden aria-label="Notícias da área mostrada" aria-live="polite">
+        <header><div><span class="label" id="area-lv">Área</span><b id="area-nm">–</b><small id="area-sub"></small></div><button type="button" class="btn small ghost" id="area-x" title="Esconder">✕</button></header>
+        <div class="area-body" id="area-body"></div>
+      </aside>
+
+      <nav class="frail" id="frail" aria-label="Filtros do mapa"></nav>
+
+      <div class="layerbox" id="layerbox">
+        <button type="button" class="lb-head" id="lb-toggle" aria-expanded="true"><span class="label">Camadas</span><span id="lb-on" class="mono"></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="lb-body" id="lb-body">
+          <input id="lb-q" type="search" placeholder="Buscar camada…" aria-label="Buscar camada">
+          <div id="layers"></div>
+          <button type="button" class="btn small diag-open" style="margin:8px 10px">Estado das fontes</button>
+        </div>
+      </div>
+
+      <div class="legend" id="legend">
+        <span class="label">Legenda</span>
+        <span><i class="lg alto"></i>Alerta alto</span><span><i class="lg elev"></i>Elevado</span><span><i class="lg mon"></i>Monitorando</span>
+      </div>
+
+      <div class="map-tools">
+        <button type="button" class="area-btn" id="base-btn" title="Trocar o mapa base">Base: Satélite</button>
+        <button type="button" class="area-btn" id="area-btn" aria-pressed="true" title="Notícias e eventos da região mostrada no mapa">Área</button>
+        <button type="button" class="rain-btn" id="rain-btn" aria-pressed="false" hidden><span class="drop" aria-hidden="true"></span>Chuva</button>
+        <button type="button" class="gyn-btn" id="gyn-btn" aria-pressed="false"><span class="sq"></span>Câmeras</button>
+      </div>
+      <div class="radarbar" id="radarbar" hidden>
+        <button type="button" class="rb-play" id="rb-play" aria-label="Animar radar">▶</button>
+        <input type="range" id="rb-slider" min="0" max="0" value="0" aria-label="Momento do radar">
+        <span class="rb-time mono" id="rb-time">–</span>
+        <span class="rb-scale" aria-hidden="true"><i style="background:#88DDEE"></i><i style="background:#0099CC"></i><i style="background:#0077AA"></i><i style="background:#FFEE00"></i><i style="background:#FF8800"></i><i style="background:#FF0000"></i><i style="background:#C10000"></i></span>
+        <span class="rb-now" id="rb-now"></span>
+        <a class="rb-credit" href="https://www.rainviewer.com/" target="_blank" rel="noopener">Radar: RainViewer</a>
+      </div>
+      <div class="ticker" id="ticker" hidden><span class="tk-tag">Ao vivo</span><div class="tk-track"><div class="tk-items" id="tk-items"></div></div></div>
+      <aside class="gyn" id="gyn" hidden aria-label="Câmeras">
+        <div class="gyn-head"><span><span class="label">Públicas</span><b>Câmeras</b></span><button type="button" class="btn small ghost" id="gyn-x">Fechar</button></div>
+        <div id="gyn-view"></div>
+        <div class="gyn-search"><input id="gyn-q" type="search" placeholder="Câmera, rua ou lugar (Enter vai até lá)" aria-label="Buscar câmera por lugar"></div>
+        <ul class="gyn-list" id="gyn-list"></ul>
+        <p class="gyn-more note">Clique em qualquer câmera do mapa para abrir aqui. Essas fontes publicam fotos, não vídeo: a imagem se atualiza sozinha a cada 15 s (Londres tem clipes curtos). <a href="cameras.html">Adicionar câmera do Windy</a></p>
+      </aside>
+      <div class="baseattr" id="baseattr"></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+    <div class="tlbar" id="tlbar"><div id="tl-root"></div><div class="tlopts"><span class="lab">Janela</span><select id="tl-win" aria-label="Janela de tempo"><option value="0">Acumulado</option><option value="1">1 h</option><option value="6">6 h</option><option value="24">24 h</option></select><button class="btn small" type="button" id="tl-now">Agora</button></div></div>
+  </section>
+
+  <section class="panels" aria-label="Painéis">
+    <nav class="panel-nav" id="panel-nav" aria-label="Ir para painel"><a href="#p-synth" data-p="p-synth">Síntese</a><a href="#p-sig" data-p="p-sig">Sinais</a><a href="#p-mkt" data-p="p-mkt">Mercados</a><a href="#p-alerts" data-p="p-alerts">Alertas</a><a href="#p-tg" data-p="p-tg">Telegram</a><a href="#p-tv" data-p="p-tv">TV</a><a href="#p-cams" data-p="p-cams">Webcams</a><a href="#p-trend" data-p="p-trend">Em alta</a><a href="#p-inc" data-p="p-inc">Incidentes</a><a href="#p-weather" data-p="p-weather">Clima</a><a href="#p-brief" data-p="p-brief">Resumo</a><a href="#p-timeline" data-p="p-timeline">Linha do tempo</a><a href="#p-theaters" data-p="p-theaters">Teatros</a><a href="#p-sea" data-p="p-sea">Rotas marítimas</a><a href="#p-mideast" data-p="p-mideast">Oriente Médio</a><a href="#p-feed" data-p="p-feed">Eventos</a><a href="#p-cyber" data-p="p-cyber">Ciber</a></nav>
+    <article class="panel span2" id="p-synth">
+      <header><h2>Síntese do dia</h2><span class="tag-auto">resumo das suas frentes</span><a class="count" href="sintese.html" style="margin-left:8px">abrir completa</a></header>
+      <div class="pbody" id="synth"><p class="note">Montando a síntese a partir das manchetes dos seus incidentes…</p></div>
+    </article>
+
+    <article class="panel span2" id="p-sig">
+      <header><h2>Sinais detectados</h2><span class="tag-auto">2+ fontes concordam</span><a class="count" href="sintese.html#cruzar:sinais" style="margin-left:8px">histórico</a></header>
+      <div class="pbody flush" id="signals"></div>
+    </article>
+
+    <article class="panel span2" id="p-mkt">
+      <header><h2>Mercados</h2><span class="count" id="mkt-upd"></span></header>
+      <div class="mkt-grid" id="mkt"></div>
+    </article>
+
+    <article class="panel" id="p-alerts">
+      <header><h2>Alertas por palavra</h2><span class="count" id="kw-count"></span></header>
+      <div class="pbody" id="kw"></div>
+    </article>
+
+    <article class="panel" id="p-tg">
+      <header><h2>Alertas no Telegram</h2><span class="count">bot pessoal</span></header>
+      <div class="pbody" id="tg"></div>
+    </article>
+
+    <article class="panel span2" id="p-tv">
+      <header><h2>TV ao vivo</h2><span class="live-dot">ao vivo</span></header>
+      <div class="tabs" id="tv-tabs" role="tablist"></div>
+      <div class="tv-screen" id="tv-screen"></div>
+    </article>
+
+    <article class="panel span2" id="p-cams">
+      <header><h2>Webcams ao vivo</h2><span class="count" id="cams-count"></span></header>
+      <div class="tabs" id="cam-tabs" role="tablist"></div>
+      <div class="cam-grid" id="cam-grid"></div>
+    </article>
+
+    <article class="panel" id="p-trend">
+      <header><h2>Em alta agora</h2><span class="count" id="tr-count"></span></header>
+      <div class="tabs" id="tr-tabs" role="tablist"></div>
+      <div class="pbody flush" id="trends"></div>
+    </article>
+
+    <article class="panel span2" id="p-inc">
+      <header><h2>Incidentes acompanhados</h2><a class="count" href="incidentes.html">abrir painel completo</a></header>
+      <div class="inc-strip" id="inc-strip"></div>
+    </article>
+
+    <article class="panel" id="p-weather">
+      <header><h2>Clima · INMET</h2><span class="count" id="wx-count"></span></header>
+      <div class="pbody flush" id="weather"></div>
+    </article>
+
+    <article class="panel" id="p-brief">
+      <header><h2>Números do período</h2><span class="tag-auto">contagens do mapa</span></header>
+      <div class="pbody" id="brief"><p class="note">Aguardando as fontes…</p></div>
+    </article>
+
+    <article class="panel" id="p-timeline">
+      <header><h2>Linha do tempo</h2><span class="count" id="tl-trend"></span></header>
+      <div class="pbody" id="timeline"></div>
+    </article>
+
+    <article class="panel" id="p-theaters">
+      <header><h2>Teatros</h2><span class="tag-auto">por volume</span></header>
+      <div class="pbody" id="theaters"></div>
+    </article>
+
+    <article class="panel" id="p-sea">
+      <header><h2>Rotas marítimas</h2><span class="count" id="sea-count"></span></header>
+      <div class="pbody" id="sea"></div>
+    </article>
+
+    <article class="panel" id="p-mideast">
+      <header><h2>Oriente Médio</h2><span class="count" id="me-count"></span></header>
+      <div class="pbody flush" id="mideast"></div>
+    </article>
+
+    <article class="panel" id="p-feed">
+      <header><h2>Últimos eventos</h2><span class="count" id="feed-count"></span></header>
+      <div class="pbody flush"><ul class="feed" id="feed"></ul></div>
+    </article>
+
+    <article class="panel" id="p-cyber">
+      <header><h2>Ciber</h2><span class="count" id="cy-count"></span></header>
+      <div class="pbody flush" id="cyber"></div>
+    </article>
+  </section>
+</main>
+
+<footer class="statusbar" id="statusbar" aria-live="polite"><span class="mono">Iniciando fontes…</span></footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/satellite.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="js/globe.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/gazetteer.js"></script>
+<script src="js/cameras.js"></script>
+<script src="js/incidents.js"></script>
+<script src="js/feeds.js"></script>
+<script src="js/synth.js"></script>
+<script src="js/brief.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/signals.js"></script>
+<script src="js/telegram.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>

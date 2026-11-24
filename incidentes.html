@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Incidentes</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/globe.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+.inc-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:22px}
+.inc{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ic);border-radius:7px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-width:0}
+.inc:hover{background:var(--panel2)}
+.inc[aria-current="true"]{background:var(--panel2);box-shadow:0 0 0 1px var(--ic)}
+.inc b{font-size:15px}
+.inc .k{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.inc .n{font:500 12px var(--f-mono);color:var(--muted)}
+.inc .n strong{color:var(--ink);font-size:16px}
+.inc.add{border-left-color:var(--line2);border-style:dashed;align-items:center;justify-content:center;color:var(--muted)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+@media (max-width:900px){.detail{grid-template-columns:1fr}}
+.facts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.45}
+.srcs{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:10px}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:560px){.statrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.statrow div{border:1px solid var(--line2);border-radius:5px;padding:8px 10px}
+.statrow b{display:block;font:600 20px/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
+.statrow span{font:500 10.5px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+svg.cov{width:100%;height:130px;display:block}
+.heads{list-style:none;margin:10px 0 0;padding:0;max-height:420px;overflow-y:auto}
+.heads li{border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.35}
+.heads small{display:block;font:400 11px var(--f-mono);color:var(--muted);margin-top:2px}
+.pill.st{color:var(--l-quake)}
+.wtable td,.wtable th{white-space:nowrap}
+.wtable td.addr{white-space:normal;word-break:break-all;font:400 12px var(--f-mono);max-width:300px}
+.moved{color:var(--bad);font-weight:600}
+.okc{color:var(--ok)}
+.sec{margin-top:16px}
+textarea#w-in{min-height:84px;font:400 12.5px var(--f-mono)}
+.how-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.how-t th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px 8px 0;vertical-align:top;white-space:nowrap}.how-t td{padding:8px 0;border-top:1px solid var(--line,#2a2f3a)}.how-t code{font-size:12px;word-break:break-word}
+.inc[draggable=true]{cursor:grab}.inc.dragging{opacity:.4}.inc.over{outline:2px dashed var(--gold,#F2B53A);outline-offset:2px}
+.hot{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center;background:linear-gradient(90deg,rgba(242,181,58,.09),transparent 70%),var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold,#F2B53A);border-radius:7px;padding:14px 16px;margin:0 0 14px}
+.hot-k{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--gold,#F2B53A);display:inline-flex;align-items:center;gap:7px}
+.hot-k i{width:7px;height:7px;border-radius:50%;background:var(--gold,#F2B53A)}
+@media (prefers-reduced-motion:no-preference){.hot-k i{animation:hotp 1.8s ease-in-out infinite}@keyframes hotp{50%{opacity:.25}}}
+.hot h3{margin:6px 0 2px;font-size:22px;line-height:1.15;text-transform:none}
+.hot-m{margin:0;color:var(--muted);font-size:12.5px}
+.hot-n{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.hot-n a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line)}
+.hot-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.hot-c{font:12px "JetBrains Mono",monospace;color:var(--muted);min-width:44px;text-align:center}
+.hot-new{background:var(--gold,#F2B53A);color:#10131a;border-radius:4px;padding:1px 6px;font-size:10.5px;margin-left:8px;vertical-align:middle}
+@media (max-width:760px){.hot{grid-template-columns:1fr}.hot-r{justify-content:flex-start}}
+.glwrap2{position:relative;height:300px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+#geo-card .tlbar{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;backdrop-filter:none;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.synbox{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--gold,#F2B53A);border-radius:6px;padding:12px 14px;margin:0 0 14px}
+.stories{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13.5px;line-height:1.35}
+.stories a{color:var(--ink)}
+.stories small{display:block;font:400 11px var(--f-mono);color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html" aria-current="page">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page">
+  <h1>Incidentes acompanhados</h1>
+  <p class="lede">Escolha e organize os assuntos que a Clície acompanha. A leitura do dia fica na <a href="sintese.html">Síntese</a>, as ligações em <a href="sintese.html#cruzar">Cruzar dados</a> e a checagem de um fato em <a href="casos.html">Casos</a>.</p>
+
+  <form class="card sec" id="smart">
+    <h2>Novo incidente: cole termos ou links</h2>
+    <p class="note" style="margin:0 0 8px">Escreva nomes, assuntos ou cole links de matérias, um por linha. A Clície busca na imprensa dos últimos 7 dias, cria o incidente e monta o resumo, o mapa e uma ficha de apuração em Casos.</p>
+    <textarea id="sm-in" rows="3" placeholder="Prefeitura de Goiânia ataque hacker&#10;https://g1.globo.com/…/materia.ghtml&#10;&quot;Operação Carbono Oculto&quot;" aria-label="Termos ou links" style="width:100%"></textarea>
+    <div class="row" style="margin-top:8px;align-items:center;gap:10px"><button class="btn primary" type="submit" id="sm-go">Buscar e criar incidente</button><span class="note" id="sm-st" style="flex:1"></span></div>
+    <div id="sm-out"></div>
+    <p class="note" style="margin:8px 0 0">Uma linha com vários nomes exige todos (“prefeitura goiânia hacker”). Várias linhas valem como alternativas (qualquer uma). Aspas buscam a frase exata. Links: usa as palavras da própria matéria, e você ajusta depois em “Ajustar busca”.</p>
+  </form>
+  <section class="hot" id="hot" aria-label="Em alta: sugestão de incidente"><p class="note" style="margin:0">Procurando o que está em alta…</p></section>
+  <div class="chips" id="th-f" style="margin:0 0 12px" role="group" aria-label="Filtrar por tema"></div>
+  <div class="inc-row" id="incs"></div>
+  <div id="detail"></div>
+
+  <form class="card sec" id="new-inc" hidden>
+    <h2>Novo incidente</h2>
+    <div class="row">
+      <div class="field grow"><label class="label" for="ni-name">Nome</label><input id="ni-name" type="text" placeholder="Ataque ao sistema X" required maxlength="80"></div>
+      <div class="field grow"><label class="label" for="ni-q">Palavras para buscar na imprensa</label><input id="ni-q" type="text" placeholder='"Prefeitura de Goiânia" hacker' required maxlength="200"></div>
+      <div class="field" style="flex:0 1 160px"><label class="label" for="ni-cc">Países (siglas)</label><input id="ni-cc" type="text" placeholder="BR, PT"></div>
+      <div class="field" style="flex:0 1 200px"><label class="label" for="ni-k">O que acompanhar</label><select id="ni-k"><option value="other">Tudo sobre o alvo</option><option value="cyber">Só ataques e vazamentos</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="note" style="display:flex;gap:6px;align-items:center"><input id="ni-w" type="checkbox"> Envolve criptomoedas (ativar rastreio de carteiras)</label>
+      <span style="flex:1"></span>
+      <button class="btn ghost" type="button" id="ni-cancel">Cancelar</button><button class="btn primary" type="submit">Criar incidente</button>
+    </div>
+    <p class="note" style="margin-top:8px">Basta o nome do alvo, como <span class="mono">Disney</span> ou <span class="mono">"Prefeitura de Goiânia"</span>. Em "Tudo sobre o alvo" entra toda matéria que cita o nome. Em "Só ataques e vazamentos", só as que também falam de hacker, vazamento, ransomware ou roubo. Dá para ajustar depois em "Como a Clície busca". Ao criar, ela pesquisa as notícias e monta a sinopse.</p>
+  </form>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/gazetteer.js"></script>
+<script src="js/incidents.js"></script>
+<script src="js/feeds.js"></script>
+<script src="js/synth.js"></script>
+<script src="js/brief.js"></script>
+<script src="js/telegram.js"></script>
+<script src="js/page-incidentes.js"></script>
+</body>
+</html>

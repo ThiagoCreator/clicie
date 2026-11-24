@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Síntese</title>
+<meta name="description" content="Briefing do dia escrito por IA: notícias, mercado e assuntos em alta cruzados, com mapa e imagens.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/cruzar.css">
+<style>
+.page.wide{max-width:1500px}
+.bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bar-row .st{margin-right:auto}
+.demo{background:rgba(242,181,58,.12);border:1px solid rgba(242,181,58,.5);border-radius:6px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.sec{margin-top:22px}.sec>h2{margin-bottom:10px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:stretch}
+@media (max-width:1050px){.stage{grid-template-columns:1fr}}
+.mapcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--muted);font:500 12px var(--f-mono);padding:5px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold,#F2B53A);color:#0A1016}
+.tb select{width:auto;flex:none;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font:500 12px var(--f-mono)}
+.tb .sp{flex:1}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}
+.fchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);border-radius:14px;padding:2px 9px;font-size:12px;background:none;color:var(--ink);cursor:pointer}
+.fchip i{width:9px;height:9px;border-radius:50%;background:var(--ic);display:inline-block}
+.fchip[aria-pressed="false"]{opacity:.4}
+.glwrap{position:relative;height:min(62vh,560px);min-height:380px;background:radial-gradient(ellipse at center,#0f1f2b 0%,#080e14 75%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#gl.dr{cursor:grabbing}
+.gtip{position:absolute;pointer-events:none;background:rgba(8,14,20,.94);border:1px solid var(--line2);border-radius:6px;padding:7px 9px;font-size:12.5px;max-width:280px;display:none;z-index:3;line-height:1.35}
+.gtip small{display:block;font:400 10.5px var(--f-mono);color:var(--muted);margin-top:3px}
+.glhint{position:absolute;left:10px;bottom:8px;font:400 10.5px var(--f-mono);color:var(--muted);pointer-events:none}
+.tl{padding:10px 12px 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.tl .play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-size:14px;cursor:pointer}
+.tl .play[aria-pressed="true"]{background:var(--gold,#F2B53A);color:#0A1016}
+.tl .trk{position:relative;min-width:0}
+.tl svg{display:block;width:100%;height:34px}
+.tl input[type=range]{width:100%;margin:2px 0 0;accent-color:#F2B53A}
+.tl .days{display:flex;justify-content:space-between;font:400 10px var(--f-mono);color:var(--muted)}
+.tl .now{font:600 13px var(--f-mono);text-align:right;min-width:112px}
+.tl .now small{display:block;font:400 10.5px var(--f-mono);color:var(--muted)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;max-height:calc(min(62vh,560px) + 190px)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;padding:10px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold,#F2B53A)}
+.pane{padding:14px;overflow:auto;flex:1}
+.kick{font:500 11px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mh{font:700 22px/1.18 var(--f-cond,"Barlow Condensed",sans-serif);margin:6px 0 8px;text-transform:none;letter-spacing:0}
+.open{font-size:14px;line-height:1.5;margin:0 0 12px}
+.top{border-left:3px solid var(--ic,#7FB8F0);padding:2px 0 2px 10px;margin:0 0 11px}
+.top .fr{font:600 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.top b{display:block;font-size:14px;margin:1px 0 2px;line-height:1.25}
+.top p{margin:0 0 3px;font-size:13px;line-height:1.42}.top .br{color:var(--muted)}
+.ev{display:grid;grid-template-columns:10px 1fr;gap:4px 9px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.ev:first-child{border-top:0}
+.ev i{width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--ic)}
+.ev a{color:var(--ink);font-size:13px;line-height:1.35}
+.ev small{display:block;font:400 10.5px var(--f-mono);color:var(--muted);margin-top:2px}
+.ev:hover{background:var(--panel2)}
+.glance{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:13.5px;line-height:1.4}
+.glance .tag{font:600 10px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:1px 5px;margin-right:6px}
+.setup{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.setup .row{display:flex;gap:6px;flex-wrap:wrap}
+.meta{font:400 11px var(--f-mono);color:var(--muted);margin-top:10px}
+.rail{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.tile{flex:0 0 170px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 11px}
+.tile .n{font:500 11px var(--f-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font:600 16px var(--f-mono);margin:2px 0}
+.tile .p{font:500 11.5px var(--f-mono)}.tile .up{color:var(--ok)}.tile .dn{color:var(--bad)}
+.tile svg{width:100%;height:22px;margin-top:3px}
+.tile small{display:block;font:400 10px var(--f-mono);color:var(--gold,#F2B53A);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.read .card h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.read .card p,.read .card li{font-size:14px;line-height:1.5;margin:0}.read .card ul{margin:0;padding-left:18px}
+.fronts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.front{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.front .ph{height:96px;background:linear-gradient(135deg,var(--ic),#0C151C);position:relative;overflow:hidden}
+.front .ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.front .ph .cr{position:absolute;right:6px;bottom:4px;font:400 9.5px var(--f-mono);color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:3px}
+.front .ph .loc{position:absolute;left:8px;top:8px;font:500 10.5px var(--f-mono);background:rgba(10,16,22,.78);color:#fff;padding:2px 7px;border-radius:10px}
+.front .bd{padding:11px 13px 13px;display:flex;flex-direction:column;gap:7px;border-top:3px solid var(--ic)}
+.front h3{margin:0;font-size:15px;text-transform:none;line-height:1.25}
+.front .nums{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.front .big{font:600 24px/1 var(--f-mono)}
+.tr{font:500 11.5px var(--f-mono);color:var(--muted)}.tr.up{color:var(--bad)}.tr.down{color:var(--ok)}
+.front svg.spk{width:90px;height:28px;flex:none}
+.front ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.35}
+.front ol small{display:block;font:400 10.5px var(--f-mono);color:var(--muted);margin-top:2px}
+.front ol a{color:var(--ink)}
+.front .ai{font-size:13px;line-height:1.42;margin:0;padding:7px 9px;background:var(--panel2);border-radius:5px}
+.quietbox{grid-column:1/-1}.quietbox h3{margin:6px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chipn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line2);border-radius:14px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0;color:var(--ink);text-decoration:none}
+.chipn small{font:500 11px var(--f-mono);color:var(--muted)}
+.hot{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.hc{display:grid;grid-template-columns:56px 1fr;gap:10px;border:1px solid var(--line2);border-radius:7px;padding:9px;min-width:0}
+.hc .im{width:56px;height:56px;border-radius:5px;background:var(--panel2);object-fit:cover}
+.hc b{font-size:14px;line-height:1.25;display:block}.hc small{font:400 11px var(--f-mono);color:var(--muted)}
+.hc a{color:var(--ink);font-size:12.5px;line-height:1.3;display:block;margin-top:3px}
+.hc .ln{display:inline-block;margin-top:4px;font:600 10px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(242,181,58,.5);border-radius:3px;padding:1px 5px;margin-right:4px}
+.pairs{display:grid;gap:10px}.pair{border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:13.5px}
+.pair ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}.pair ul a{color:var(--ink)}
+.how-s{font-size:13px;color:var(--muted);line-height:1.5}.how-s li{margin-bottom:4px}
+.cover{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;align-items:stretch}
+@media (max-width:980px){.cover{grid-template-columns:1fr}}
+.cv-hero{position:relative;min-height:420px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,#1b2a36,#0a1118);display:flex;align-items:flex-end}
+.cv-img{position:absolute;inset:0}
+.cv-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-img .cr{position:absolute;right:10px;top:10px;font:400 10px var(--f-mono);color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:3px;text-decoration:none}
+.cv-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,10,14,.96) 0%,rgba(6,10,14,.82) 38%,rgba(6,10,14,.15) 75%,transparent 100%);pointer-events:none}
+.cv-txt{position:relative;z-index:2;padding:22px 24px;width:100%;color:#F4F1E8}
+.cv-txt .note,.cv-txt .label,.cv-txt .mono,.cv-txt span,.cv-txt small,.cv-txt a{color:#D9D3BF}
+.cv-txt .mh{font:700 34px/1.1 var(--f-cond,"Barlow Condensed",sans-serif);margin:6px 0 10px;text-transform:none;letter-spacing:0;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cv-txt .open{font-size:15px;line-height:1.5;max-width:68ch;margin:0}
+.cv-side{max-height:560px;overflow:auto}
+.cv-side h2{margin-top:0}
+.front .ph{height:150px}
+.front .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line)}
+.front .thumbs:empty{display:none}
+.front .thumbs a{display:block;height:54px;overflow:hidden;background:#0C151C}
+.front .thumbs img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.front .thumbs a:hover img{opacity:1}
+.front .ph a.cr{text-decoration:none}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html" aria-current="page">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page wide">
+  <h1>Síntese</h1>
+  <p class="lede">O que importa hoje, em linguagem simples: notícias do Brasil e do mundo, o que mexe no seu bolso, o que o Congresso está votando e o que o pessoal está procurando. Quer ligar os pontos? Abra a aba <b>Cruzar</b>.</p>
+  <nav class="ttabs" id="mtabs" aria-label="Síntese"><a href="#hoje" data-m="hoje" aria-current="page">Hoje</a><a href="#cruzar" data-m="cruzar">Cruzar dados</a></nav>
+  <div id="v-hoje">
+  <div class="demo" id="syn-demo" hidden><b>Prévia com dados de exemplo.</b> As manchetes, cotações e o texto abaixo são fictícios, só para você ver o layout. No site publicado, tudo vem das fontes reais.</div>
+
+  <div class="bar-row">
+    <span class="note st" id="syn-st">Carregando os assuntos…</span>
+    <button class="btn small" type="button" id="syn-re">Atualizar notícias</button>
+    <button class="btn small primary" type="button" id="syn-ai">Reescrever com IA</button>
+    <button class="btn small" type="button" id="syn-copy">Copiar para WhatsApp</button>
+  </div>
+
+  <section class="cover">
+    <div class="cv-hero" id="cv-hero"><div class="cv-img" id="cv-img"></div><div class="cv-txt" id="cv-txt" aria-live="polite"><p class="note">Buscando as manchetes…</p></div></div>
+    <aside class="card cv-side"><h2>Briefing</h2><div id="cv-side"></div></aside>
+  </section>
+
+  <section class="sec"><h2>Mercados</h2><div class="rail" id="syn-eco"><p class="note">Carregando mercados…</p></div></section>
+  <section class="sec"><h2>Congresso e política</h2><div class="polgrid" id="syn-pol"><p class="note">Carregando Câmara e falas…</p></div></section>
+  <section class="sec" id="syn-read-s" hidden><h2>Leitura cruzada</h2><div class="read" id="syn-read"></div></section>
+
+  <section class="sec"><h2>Assuntos, do mais movimentado ao mais calmo</h2><div class="fronts" id="syn-fronts"></div>
+    <details class="card" style="margin-top:12px;padding:12px 16px"><summary style="cursor:pointer;font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Escolher os assuntos mostrados</summary><div id="syn-pick" style="margin-top:10px"></div></details></section>
+  <section class="card sec"><h2>Em alta agora <small style="font:400 11px var(--f-mono);color:var(--muted)">Google Brasil · Wikipédia</small></h2><div class="hot" id="syn-hot"><p class="note">Carregando…</p></div><div id="syn-wiki" style="margin-top:12px"></div></section>
+  <section class="card sec" id="syn-links" hidden><h2>O que se liga a quê</h2><div id="syn-links-b"></div></section>
+  <details class="card sec" style="padding:12px 16px"><summary style="cursor:pointer;font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Glossário rápido</summary><ul class="how-s">
+      <li><b>Selic:</b> a taxa básica de juros do país. Quando sobe, financiamentos e dívidas ficam mais caros e a renda fixa rende mais.</li>
+      <li><b>IPCA:</b> a inflação oficial: quanto os preços subiram em 12 meses.</li>
+      <li><b>Copom:</b> comitê do Banco Central que decide a Selic.</li>
+      <li><b>PL, PEC, MP:</b> projeto de lei; proposta de emenda à Constituição (precisa de mais votos); medida provisória (vale logo, mas o Congresso precisa confirmar).</li>
+      <li><b>Plenário:</b> a votação com todos os deputados. <b>Comissão:</b> grupo menor que analisa antes.</li>
+      <li><b>Brent:</b> tipo de petróleo usado como referência de preço no mundo.</li></ul></details>
+  <details class="card sec" style="padding:12px 16px"><summary style="cursor:pointer;font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Como esta página é feita</summary><ul class="how-s" style="margin-top:10px">
+      <li><b>Dados:</b> manchetes do Google Notícias e do GDELT (regras editáveis em Incidentes), cotações (AwesomeAPI, Yahoo, Banco Central), Google Trends Brasil e Wikipédia.</li>
+      <li><b>Fotos:</b> imagens das próprias matérias (quando a fonte informa) e da Wikipédia (a frente e os lugares citados). Cada foto leva à matéria ou ao artigo de origem. O mapa e o globo ficam no <a href="index.html">Monitor</a>.</li>
+      <li><b>IA:</b> usa a sua chave da Anthropic, guardada só neste navegador, e é instruída a não inventar nada. Regera sozinha se o texto tiver mais de 3 horas. Sem chave, aparece um resumo automático.</li>
+      <li><b>Mercado:</b> coincidir não é causar; use como pista.</li>
+    </ul></details>
+  </div>
+  <div id="v-cruzar" hidden>
+    <p class="lede" style="margin-top:0"><b>Cruzar é ligar pontos.</b> Escolha o que você quer fazer. Tudo aqui é pista para investigar, não prova: confirme sempre na fonte.</p>
+    <nav class="stabs" id="stabs" aria-label="Ferramentas">
+      <a href="#cruzar:ligacoes" data-v="ligacoes"><b>O que se liga a quê</b><span>assuntos que aparecem em vários lugares</span></a>
+      <a href="#cruzar:comparar" data-v="comparar"><b>Comparar duas coisas</b><span>ex.: dólar e notícias de juros</span></a>
+      <a href="#cruzar:dossie" data-v="dossie"><b>Pesquisar um nome</b><span>empresa, órgão público ou país</span></a>
+      <a href="#cruzar:sinais" data-v="sinais"><b>Alertas</b><span>quando várias fontes concordam</span></a>
+    </nav>
+    <section id="v-ligacoes">
+      <div class="card"><h2>Assuntos que aparecem em mais de um lugar</h2><p class="note" style="margin:0 0 8px">Cada bloco é uma palavra ou nome que apareceu ao mesmo tempo em fontes diferentes (notícias, mercado, Câmara, políticos, Google). Quanto mais fontes, mais vale olhar.</p><div id="cx-conn"><p class="note">Carregando…</p></div></div>
+      <div class="card" style="margin-top:14px"><h2>Notícias que juntam dois assuntos</h2><div id="cx-pairs"></div></div>
+      <div class="card" style="margin-top:14px"><h2>Nomes que aparecem em vários assuntos</h2><div id="cx-names"></div></div>
+      <div class="card" style="margin-top:14px"><h2>Assunto × mercado</h2><p class="note" style="margin:0 0 8px">Só aparecem os ativos ligados a um assunto com notícias hoje. O botão abre a comparação dos últimos 30 dias.</p><div id="cx-mk"></div></div>
+    </section>
+    <section id="v-sinais" hidden>
+      <p class="note" style="margin:0 0 12px">Alertas surgem no Monitor quando duas ou mais fontes independentes concordam. Aqui fica o histórico das últimas 72 horas.</p>
+      <div class="chips" id="sig-f" style="margin-bottom:12px"></div>
+      <div id="sig-list"></div>
+    </section>
+    <section id="v-comparar" hidden>
+      <p class="note" style="margin:0 0 10px">Compare duas coisas ao longo de 30 dias, por exemplo quantas notícias falam de um tema e o preço do dólar. Escolha um exemplo pronto ou monte o seu.</p>
+      <div class="presets" id="presets"></div>
+      <div class="cmp">
+        <div class="serie" style="--sc:#7FB8F0"><span class="label">Coisa A</span>
+          <select id="a-type"></select><input id="a-q" type="text"><span class="note" id="a-hint"></span></div>
+        <div class="serie" style="--sc:#F2B53A"><span class="label">Coisa B</span>
+          <select id="b-type"></select><input id="b-q" type="text"><span class="note" id="b-hint"></span></div>
+      </div>
+      <div class="row" style="margin-top:12px;align-items:center"><button class="btn primary" type="button" id="go">Comparar últimos 30 dias</button><span class="note" id="cmp-msg"></span></div>
+      <div id="cmp-out"></div>
+    </section>
+    <section id="v-dossie" hidden>
+      <form class="card row" id="d-form">
+        <div class="field grow"><label class="label" for="d-q">Empresa, órgão público ou país</label><input id="d-q" type="text" placeholder="Petrobras, Prefeitura de Goiânia, Binance, Irã…" required></div>
+        <div class="field" style="flex:0 1 170px"><label class="label" for="d-cnpj">CNPJ (opcional)</label><input id="d-cnpj" type="text" placeholder="00.000.000/0001-00" inputmode="numeric"></div>
+        <div class="field" style="flex:0 1 130px"><label class="label" for="d-tk">Ação (opcional)</label><input id="d-tk" type="text" placeholder="PETR4"></div>
+        <button class="btn primary" type="submit">Montar dossiê</button>
+      </form>
+      <p class="note" style="margin-top:8px">Feito para organizações, órgãos públicos e países. Não use para pesquisar pessoas comuns.</p>
+      <div id="d-out"></div>
+    </section>
+  </div>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/gazetteer.js"></script>
+<script src="js/incidents.js"></script>
+<script src="js/feeds.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/synth.js"></script>
+<script src="js/panorama.js"></script>
+<script src="js/brief.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/signals.js"></script>
+<script src="js/cruzar.js"></script>
+<script src="js/page-sintese.js"></script>
+</body>
+</html>

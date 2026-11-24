@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Base</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input{max-width:380px;flex:1 1 240px}
+.treebox{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto;min-height:60vh;max-height:calc(100vh - 230px)}
+svg.tree{display:block}
+.tree .link{fill:none;stroke:var(--line2);stroke-width:1.2}
+.tree .node circle{stroke:var(--accent);stroke-width:1.5;cursor:pointer}
+.tree .node.leaf circle{stroke:var(--muted)}
+.tree .node.internal circle{stroke:var(--l-quake)}
+.tree .node text{fill:var(--ink);font:500 13px var(--f-body);cursor:pointer;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.tree .node.cat text{font-weight:600}
+.tree .node.root text{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.tree .node.hit text{fill:var(--l-quake)}
+.tree .node .r{fill:var(--muted);font:500 10px var(--f-mono)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:6px 9px;font-size:12.5px;max-width:280px;z-index:20}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html" aria-current="page">Base</a>
+    <a href="ferramentas.html">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page">
+  <h1>Base de fontes</h1>
+  <p class="lede">Clique num ramo para abrir. As folhas abrem a fonte em nova aba; as de cor âmbar rodam aqui dentro da Clície.</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Buscar: ransomware, satélite, cnpj, navio…" aria-label="Buscar na base">
+    <button class="btn small" type="button" id="expand">Abrir tudo</button>
+    <button class="btn small ghost" type="button" id="collapse">Recolher</button>
+    <span class="note" id="hits"></span>
+  </div>
+  <div class="treebox" id="box"></div>
+  <div class="key"><span><i style="border-color:var(--accent);background:var(--accent)"></i>ramo fechado</span><span><i style="border-color:var(--muted)"></i>fonte externa</span><span><i style="border-color:var(--l-quake)"></i>ferramenta da mesa</span><span><b class="mono">(R)</b> exige cadastro</span></div>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/tree-data.js"></script>
+<script src="js/page-base.js"></script>
+</body>
+</html>

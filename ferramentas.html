@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="js/theme-boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0C10">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clície · Ferramentas</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
+<style>
+.ttabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.ttabs a{padding:10px 14px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.ttabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.lookup{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.lookup input{flex:1 1 260px;max-width:520px;font:500 15px var(--f-mono);padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card .state{font:400 12px var(--f-mono);color:var(--muted)}
+.card .state.err{color:var(--bad)}
+.card h2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.subs{max-height:280px;overflow:auto;font:400 12.5px var(--f-mono);line-height:1.7;column-width:220px}
+#ipmap{height:220px;border-radius:6px;border:1px solid var(--line2)}
+.drop{border:1.5px dashed var(--line2);border-radius:8px;padding:30px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop.over{border-color:var(--accent);color:var(--ink)}
+.prev{display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:start}
+@media (max-width:560px){.prev{grid-template-columns:1fr}}
+.prev img{border-radius:5px;border:1px solid var(--line2);max-height:220px;object-fit:contain;background:var(--bg);width:100%}
+.dork{font:500 14px var(--f-mono);background:var(--bg);border:1px solid var(--line2);border-radius:5px;padding:12px;overflow-wrap:anywhere;min-height:46px}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sev{color:var(--bad)} .okc{color:var(--ok)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vf{margin:0;background:var(--bg);border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.vf img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.vf figcaption{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.tgrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.tgrp a{display:block;text-align:center;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+.tgrp a[aria-current]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.ttabs a[aria-current="page"]{border-bottom-color:var(--gold)}
+.sec-ethic{border-left:3px solid var(--gold);padding:6px 10px;background:var(--panel)}
+.mx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hrow{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font:12.5px var(--f-mono);word-break:break-all}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font:600 11px var(--f-mono);border:1px solid currentColor}
+.wf-chip{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line2);border-radius:14px;cursor:pointer;font-size:13px;background:var(--panel)}
+.wf-chip i{width:10px;height:10px;border-radius:50%}.wf-chip[aria-pressed="false"]{opacity:.45}
+.cve{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--panel)}
+.cve h3{margin:0 0 6px;font:700 15px var(--f-mono)}
+.tbl{border-collapse:collapse}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="flower" aria-hidden="true" title="Clície, a ninfa que vigiava o sol e virou girassol">🌻</span><b>Clície</b><span class="dot" title="ao vivo"></span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Monitor</a>
+    <a href="sintese.html">Síntese</a>
+    <a href="incidentes.html">Incidentes</a>
+    <a href="casos.html">Casos</a>
+    <a href="base.html">Base</a>
+    <a href="ferramentas.html" aria-current="page">Ferramentas</a>
+    <a href="cameras.html">Câmeras</a>
+    <a href="kit.html">Kit</a>
+  </nav>
+  <span class="clock" id="clock"></span>
+</header>
+<main class="page">
+  <h1>Ferramentas</h1>
+  <p class="lede">Consultas feitas aqui mesmo, em fontes públicas, organizadas por o que você quer investigar. Use para sites, servidores, arquivos, empresas e lugares, não para perseguir pessoas.</p>
+  <nav class="tgrp" id="tgrp" aria-label="Grupos de ferramentas"></nav>
+  <nav class="ttabs" id="tsub" aria-label="Ferramentas do grupo"></nav>
+
+  <!-- DOMÍNIO -->
+  <section id="v-dominio">
+    <form class="lookup" id="f-dom">
+      <input id="dom" type="text" placeholder="exemplo.com.br" aria-label="Domínio" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Investigar</button>
+    </form>
+    <div id="dom-out"><p class="empty">Digite um domínio. A Clície consulta o registro (RDAP), os registros de DNS, os certificados emitidos (que revelam subdomínios) e o histórico no Wayback Machine.</p></div>
+  </section>
+
+  <!-- IP -->
+  <section id="v-ip" hidden>
+    <form class="lookup" id="f-ip">
+      <input id="ipq" type="text" placeholder="8.8.8.8" aria-label="Endereço IP" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Investigar</button>
+    </form>
+    <div id="ip-out"><p class="empty">Digite um IPv4 ou IPv6 de um servidor. A Clície mostra localização aproximada, operadora e rede, portas e falhas conhecidas (Shodan InternetDB) e se o IP aparece em listas de servidores de botnet.</p></div>
+  </section>
+
+  <!-- IMAGEM -->
+  <section id="v-imagem" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Arquivo</h2>
+        <label class="drop" id="drop" for="file">Arraste uma foto ou toque para escolher<br><span class="note">A imagem não sai do seu navegador.</span></label>
+        <input id="file" type="file" accept="image/*" hidden>
+        <div id="img-out" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>Busca reversa por link</h2>
+        <div class="field"><label class="label" for="iurl">Endereço da imagem ou da página</label><input id="iurl" type="url" placeholder="https://…"></div>
+        <div class="links" id="iurl-links" style="margin-top:12px"><span class="note">Cole um link para gerar as buscas.</span></div>
+        <p class="note" style="margin-top:14px">Sem link? Envie o arquivo em <a href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a>, <a href="https://tineye.com/" target="_blank" rel="noopener">TinEye</a> ou <a href="https://yandex.com/images/" target="_blank" rel="noopener">Yandex</a>. Para vídeo, extraia quadros com o plugin InVID-WeVerify.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VÍDEO -->
+  <section id="v-video" hidden>
+    <div class="card">
+      <h2>Quadros-chave de um vídeo</h2>
+      <p class="note" style="margin:0 0 12px">O vídeo é lido aqui no navegador e não é enviado para lugar nenhum. A Clície extrai quadros ao longo do vídeo para você jogar na busca reversa (Google Lens, Yandex, TinEye) e descobrir se a cena já circulou antes.</p>
+      <div class="row">
+        <label class="drop grow" id="vdrop" for="vfile" style="padding:22px 16px">Arraste um vídeo ou toque para escolher<br><span class="note">MP4, MOV, WEBM</span></label>
+        <input id="vfile" type="file" accept="video/*" hidden>
+        <div class="field" style="flex:0 1 180px"><label class="label" for="vn">Quantos quadros</label>
+          <select id="vn"><option>8</option><option selected>12</option><option>20</option><option>30</option></select></div>
+      </div>
+      <div id="vout" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- LINK E E-MAIL -->
+  <section id="v-url" hidden>
+    <form class="lookup" id="f-lk">
+      <input id="lk" type="text" placeholder="https://exemplo.com/pagina?utm_source=… ou nome@empresa.com" aria-label="Link ou e-mail" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Analisar</button>
+    </form>
+    <div id="lk-out"><p class="empty">Cole um link suspeito para ver o que há dentro dele (domínio, parâmetros, rastreadores, destino escondido) ou um e-mail para ver a estrutura do domínio (servidor de e-mail, SPF, DMARC). A Clície não abre o link.</p></div>
+  </section>
+
+  <!-- METADADOS -->
+  <section id="v-metadados" hidden>
+    <div class="card">
+      <h2>Metadados de qualquer arquivo</h2>
+      <p class="note" style="margin:0 0 12px">Fotos, PDF, Word, Excel, PowerPoint, vídeo e áudio: mostra quem criou, quando, com qual programa, onde (GPS), se foi editado e que rastros ficaram dentro do arquivo. Também calcula o hash (a “impressão digital”) para registrar como prova. O arquivo não sai do seu navegador.</p>
+      <label class="drop" id="mddrop" for="mdfile">Arraste um arquivo ou toque para escolher<br><span class="note">Até 300 MB</span></label>
+      <input id="mdfile" type="file" hidden>
+    </div>
+    <div id="md-out"></div>
+  </section>
+
+  <!-- EMPRESA -->
+  <section id="v-empresa" hidden>
+    <div class="grid">
+      <div class="card"><h2>CNPJ</h2>
+        <form class="lookup" id="f-cnpj" style="margin:0 0 12px"><input id="cnpj" type="text" placeholder="00.000.000/0001-00" inputmode="numeric" aria-label="CNPJ"><button class="btn primary" type="submit">Consultar</button></form>
+        <div id="cnpj-out"><p class="empty">Situação, atividade, endereço e links para sanções e Diário Oficial.</p></div></div>
+      <div class="card"><h2>Código de banco</h2>
+        <form class="lookup" id="f-bank" style="margin:0 0 12px"><input id="bank" type="text" placeholder="341" inputmode="numeric" aria-label="Código do banco"><button class="btn primary" type="submit">Consultar</button></form>
+        <div id="bank-out"><p class="empty">Útil para identificar o banco de uma transferência ou boleto.</p></div></div>
+    </div>
+  </section>
+
+  <!-- LUGAR -->
+  <section id="v-lugar" hidden>
+    <div class="grid">
+      <div class="card"><h2>Coordenadas</h2>
+        <form class="lookup" id="f-co" style="margin:0 0 12px"><input id="co" type="text" placeholder="-16.6869, -49.2648 ou 16°41'12&quot;S 49°15'53&quot;W" aria-label="Coordenadas"><button class="btn primary" type="submit">Converter e abrir</button></form>
+        <div id="co-out"><p class="empty">Converte entre decimal e graus/minutos/segundos e abre em mapas, Street View, satélite e simulador de sol e sombra.</p></div></div>
+      <div class="card"><h2>Endereço ou lugar</h2>
+        <form class="lookup" id="f-end" style="margin:0 0 12px"><input id="end" type="text" placeholder="Praça Cívica, Goiânia" aria-label="Endereço"><button class="btn primary" type="submit">Buscar</button></form>
+        <div id="end-out"><p class="empty">Encontra as coordenadas de um endereço, prédio ou lugar.</p></div></div>
+      <div class="card"><h2>CEP</h2>
+        <form class="lookup" id="f-cep" style="margin:0 0 12px"><input id="cep" type="text" placeholder="74003-010" inputmode="numeric" aria-label="CEP"><button class="btn primary" type="submit">Consultar</button></form>
+        <div id="cep-out"><p class="empty">Rua, bairro, cidade e, quando existir, as coordenadas.</p></div></div>
+      <div class="card"><h2>DDD</h2>
+        <form class="lookup" id="f-ddd" style="margin:0 0 12px"><input id="ddd" type="text" placeholder="62" inputmode="numeric" aria-label="DDD"><button class="btn primary" type="submit">Consultar</button></form>
+        <div id="ddd-out"><p class="empty">Estado e cidades de um código de área.</p></div></div>
+    </div>
+  </section>
+
+  <!-- SEGURANÇA -->
+  <section id="v-cve" hidden>
+    <p class="note sec-ethic">Para estudo e para testar o que é seu ou o que você tem autorização por escrito para testar. Tudo aqui é consulta a bases públicas; nada toca o alvo.</p>
+    <form class="lookup" id="f-cve"><input id="cveq" type="text" placeholder="CVE-2024-3400 ou fortinet fortios" aria-label="CVE ou produto" autocomplete="off" spellcheck="false"><button class="btn primary" type="submit">Buscar</button></form>
+    <div id="cve-out"><p class="empty">Digite o código de uma falha (CVE-AAAA-NNNN) ou o nome de um produto. Mostra gravidade (CVSS), a chance de ser explorada nos próximos 30 dias (EPSS) e se já está sendo explorada de verdade (lista KEV da CISA).</p></div>
+  </section>
+  <section id="v-hash" hidden>
+    <div class="grid">
+      <div class="card"><h2>Calcular hash</h2><p class="note" style="margin:0 0 8px">De um texto ou de um arquivo. Calculado no seu navegador; nada é enviado.</p>
+        <textarea id="hs-in" rows="3" placeholder="Texto" aria-label="Texto para hash" spellcheck="false"></textarea>
+        <label class="btn" style="margin-top:8px;display:inline-flex">Escolher arquivo<input type="file" id="hs-file" hidden></label> <span class="note" id="hs-fn"></span>
+        <div id="hs-out" style="margin-top:10px"></div></div>
+      <div class="card"><h2>Identificar hash</h2><p class="note" style="margin:0 0 8px">Cole um hash para saber qual algoritmo ele provavelmente usa.</p>
+        <input id="hi-in" type="text" placeholder="5f4dcc3b5aa765d61d8327deb882cf99" aria-label="Hash" spellcheck="false" autocomplete="off" style="width:100%">
+        <div id="hi-out" style="margin-top:10px"></div></div>
+      <div class="card"><h2>Senha forte</h2>
+        <div class="mx-bar"><label class="note">Tamanho <input id="pw-len" type="number" min="8" max="128" value="20" style="width:70px"></label>
+          <label class="note"><input type="checkbox" id="pw-sym" checked> símbolos</label><label class="note"><input type="checkbox" id="pw-words"> palavras (fácil de digitar)</label><button class="btn primary" type="button" id="pw-go">Gerar</button></div>
+        <input id="pw-out" type="text" readonly aria-label="Senha gerada" style="width:100%;font-family:var(--f-mono)"></div>
+      <div class="card"><h2>Testar senha</h2><p class="note" style="margin:0 0 8px">Mede a força e verifica se ela já vazou (Have I Been Pwned). Só os 5 primeiros caracteres do hash SHA-1 saem do navegador; a senha nunca.</p>
+        <input id="pt-in" type="password" placeholder="Senha" aria-label="Senha para testar" autocomplete="off" style="width:100%">
+        <div class="mx-bar" style="margin-top:8px"><button class="btn primary" type="button" id="pt-go">Verificar vazamento</button><label class="note"><input type="checkbox" id="pt-show"> mostrar</label></div>
+        <div id="pt-out"></div></div>
+    </div>
+  </section>
+  <section id="v-rede" hidden>
+    <div class="grid">
+      <div class="card"><h2>Calculadora de sub-rede (IPv4)</h2>
+        <form class="lookup" id="f-sn" style="margin:0"><input id="sn" type="text" value="192.168.0.10/24" aria-label="Endereço com prefixo" spellcheck="false" autocomplete="off"><button class="btn primary" type="submit">Calcular</button></form>
+        <div class="mx-bar" style="margin-top:8px"><label class="note">Dividir em sub-redes /<input id="sn-split" type="number" min="1" max="32" placeholder="26" style="width:60px"></label></div>
+        <div id="sn-out"></div></div>
+      <div class="card"><h2>Portas comuns</h2><input id="pr-q" type="text" placeholder="Filtrar: 22, ssh, banco…" aria-label="Filtrar portas" style="width:100%" autocomplete="off"><div id="pr-out" style="max-height:420px;overflow:auto;margin-top:8px"></div></div>
+    </div>
+  </section>
+  <section id="v-wifi" hidden>
+    <p class="note sec-ethic">Importe um arquivo CSV no formato WiGLE, gerado por apps de wardriving ou por firmwares de ESP32 (Marauder e similares). O arquivo é lido só no seu navegador, não sai do aparelho. Captura passiva, sem se conectar a nenhuma rede.</p>
+    <div class="mx-bar"><label class="btn primary">Abrir CSV<input type="file" id="wf-file" accept=".csv,.txt,text/csv" hidden></label><span id="wf-sum" class="note"></span></div>
+    <div id="wf-filt" class="mx-bar"></div>
+    <div id="wf-map" style="height:460px;border:1px solid var(--line);border-radius:8px;display:none"></div>
+    <div id="wf-out" style="margin-top:12px"></div>
+  </section>
+
+  <!-- DECODIFICAR -->
+  <section id="v-decodificar" hidden>
+    <div class="card">
+      <h2>Decodificar datas, IDs e textos</h2>
+      <p class="note" style="margin:0 0 12px">Cole um número, ID ou texto estranho. Descobre a data escondida em IDs de X/Twitter, Discord e Instagram, em carimbos de tempo (Unix, Chrome, Windows), em UUID e em tokens JWT; e abre textos em Base64, hexadecimal, URL, binário e ROT13.</p>
+      <form class="lookup" id="f-dc" style="margin:0"><input id="dc" type="text" placeholder="1788200000000, 1790000000000000000 ou aHR0cHM6Ly9leGVtcGxvLmNvbQ==" aria-label="Valor a decodificar" autocomplete="off" spellcheck="false"><button class="btn primary" type="submit">Decodificar</button></form>
+      <div id="dc-out" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- BUSCAS -->
+  <section id="v-buscas" hidden>
+    <div class="card">
+      <h2>Montar busca avançada</h2>
+      <div class="chips" id="recipes" style="margin-bottom:14px"></div>
+      <div class="form2">
+        <div class="field"><label class="label" for="b-all">Palavras</label><input id="b-all" type="text" placeholder="licitação merenda"></div>
+        <div class="field"><label class="label" for="b-exact">Frase exata</label><input id="b-exact" type="text" placeholder="Secretaria de Educação"></div>
+        <div class="field"><label class="label" for="b-site">Só no site/domínio</label><input id="b-site" type="text" placeholder="go.gov.br"></div>
+        <div class="field"><label class="label" for="b-type">Tipo de arquivo</label><select id="b-type"><option value="">Qualquer</option><option>pdf</option><option>xlsx</option><option>xls</option><option>csv</option><option>docx</option><option>pptx</option></select></div>
+        <div class="field"><label class="label" for="b-title">No título</label><input id="b-title" type="text" placeholder="relatório"></div>
+        <div class="field"><label class="label" for="b-not">Excluir</label><input id="b-not" type="text" placeholder="vaga emprego"></div>
+        <div class="field"><label class="label" for="b-after">Depois de</label><input id="b-after" type="text" placeholder="2026-01-01"></div>
+        <div class="field"><label class="label" for="b-before">Antes de</label><input id="b-before" type="text" placeholder="2026-06-30"></div>
+      </div>
+      <div class="field" style="margin-top:16px"><span class="label">Consulta pronta</span><div class="dork" id="dork"></div></div>
+      <div class="links" id="dork-links" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/exifr.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/ferr-extra.js"></script>
+<script src="js/metaclean.js"></script>
+<script src="js/seguranca.js"></script>
+<script src="js/page-ferramentas.js"></script>
+</body>
+</html>
